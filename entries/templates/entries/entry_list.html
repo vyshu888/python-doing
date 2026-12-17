@@ -1,0 +1,58 @@
+{% extends "entries/base.html" %}
+
+{% block title %}Your journal{% endblock %}
+
+{% block content %}
+    <section class="welcome">
+        <p class="eyebrow">YOUR PRIVATE CORNER</p>
+        <h1>Make room for <em>your thoughts.</em></h1>
+        <p class="welcome-copy">A calm place to collect the little moments, big feelings, and everything in between.</p>
+        <a class="button" href="{% url 'entry_create' %}"><span aria-hidden="true">＋</span> Write an entry</a>
+    </section>
+
+    <section class="entries-section">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">THE JOURNAL</p>
+                <h2>Your entries <span class="count">{{ entry_count }}</span></h2>
+            </div>
+            <form class="date-search" method="get">
+                <label for="{{ search_form.date.id_for_label }}">Find a date</label>
+                {{ search_form.date }}
+                <button class="button button-small" type="submit">Search</button>
+                {% if searched_date %}
+                    <a class="text-link" href="{% url 'entry_list' %}">Show all</a>
+                {% endif %}
+                {% for error in search_form.date.errors %}
+                    <p class="field-error search-error">{{ error }}</p>
+                {% endfor %}
+            </form>
+        </div>
+        {% if entries %}
+            <div class="entry-grid">
+                {% for entry in entries %}
+                    <a class="entry-card" href="{% url 'entry_detail' entry.pk %}">
+                        <time datetime="{{ entry.entry_date|date:'Y-m-d' }}">{{ entry.entry_date|date:"F j, Y" }}</time>
+                        <h3>{{ entry.title }}</h3>
+                        <p>{{ entry.content|truncatechars:145|linebreaksbr }}</p>
+                        <span class="read-more">Read entry <span aria-hidden="true">→</span></span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                {% if searched_date %}
+                    <span class="empty-icon" aria-hidden="true">⌕</span>
+                    <h3>No entries for {{ searched_date|date:"F j, Y" }} yet.</h3>
+                    <p>Try another date or add an entry for this day.</p>
+                    <a class="text-link" href="{% url 'entry_create' %}">Write an entry <span aria-hidden="true">→</span></a>
+                {% else %}
+                    <span class="empty-icon" aria-hidden="true">✎</span>
+                    <h3>Your first page is waiting.</h3>
+                    <p>Start with one small thing you want to remember about today.</p>
+                    <a class="text-link" href="{% url 'entry_create' %}">Write your first entry <span aria-hidden="true">→</span></a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

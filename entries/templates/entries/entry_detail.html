@@ -1,0 +1,19 @@
+{% extends "entries/base.html" %}
+
+{% block title %}{{ entry.title }}{% endblock %}
+
+{% block content %}
+    <article class="paper entry-detail">
+        <a class="back-link" href="{% url 'entry_list' %}">← Back to your journal</a>
+        <p class="eyebrow entry-date">{{ entry.entry_date|date:"l, F j, Y" }}</p>
+        <h1>{{ entry.title }}</h1>
+        <div class="entry-content">{{ entry.content|linebreaks }}</div>
+        {% if entry.updated_at != entry.created_at %}
+            <p class="edited-note">Last updated {{ entry.updated_at|date:"F j, Y · g:i a" }}</p>
+        {% endif %}
+        <div class="entry-actions">
+            <a class="button button-outline" href="{% url 'entry_update' entry.pk %}">Edit entry</a>
+            <a class="text-link text-danger" href="{% url 'entry_delete' entry.pk %}">Delete</a>
+        </div>
+    </article>
+{% endblock %}
